@@ -167,7 +167,7 @@ document.getElementById('go').onclick = async () => {
   const doc = document.getElementById('doc').value;
   try {
     const isCert = /CERTIFICATE OF INSURANCE/i.test(doc);
-    const schema = isCert ? {
+    let schema = isCert ? {
       type:'object',
       properties:{
         policy_number:{type:'string', 'x-aliases':['Policy Number']},
