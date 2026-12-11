@@ -10,3 +10,5 @@ scripts/probe_db.py
 scripts/find_api.py
 scripts/inspect_awesome.py
 out/
+
+.github/workflows/
