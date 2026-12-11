@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run test suite
+        run: python scripts/test_suite.py
+
+      - name: Verify MCP server answers initialize + tools/list over stdio
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys
+          p = subprocess.Popen([sys.executable, "doc2schema.py"], stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, text=True, bufsize=1)
+          def rpc(o):
+              p.stdin.write(json.dumps(o) + "\n"); p.stdin.flush()
+              return json.loads(p.stdout.readline())
+          init = rpc({"jsonrpc":"2.0","id":1,"method":"initialize",
+                      "params":{"protocolVersion":"2024-11-05","capabilities":{}}})
+          assert init["result"]["serverInfo"]["name"] == "doc2schema", init
+          tl = rpc({"jsonrpc":"2.0","id":2,"method":"tools/list"})
+          names = [t["name"] for t in tl["result"]["tools"]]
+          assert "extract_schema" in names and "validate_schema" in names, names
+          print("MCP OK:", names)
+          PY

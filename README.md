@@ -1,8 +1,10 @@
 # doc2schema
 
+[![MCP server](https://glama.ai/mcp/servers/shadow1x88/doc2schema/badges/score.svg)](https://glama.ai/mcp/servers/shadow1x88/doc2schema) ![CI](https://github.com/shadow1x88/doc2schema/actions/workflows/ci.yml/badge.svg) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+
 **Messy document in. Schema-valid JSON out — with per-field confidence and the exact source line each value came from.**
 
-Runs as an **MCP server**, a **CLI**, or an **n8n node**. Python standard library only — no pip install, no dependencies.
+Runs as an **MCP server**, a **CLI**, or an **n8n node**. Python standard library only — no dependencies, nothing to install.
 
 ```jsonc
 // every value is tied back to where it came from
@@ -48,10 +50,15 @@ The citation layer is the point. An extraction you can't trace is a guess.
 Nothing to install.
 
 ```bash
-git clone https://github.com/<owner>/doc2schema
+# A) run it straight from the repo
+git clone https://github.com/shadow1x88/doc2schema
 cd doc2schema
 python doc2schema.py --http --port 8787     # HTTP API + live demo page
 python doc2schema.py                          # MCP server over stdio
+
+# B) or install it as a package
+pip install doc2schema
+doc2schema --http --port 8787
 ```
 
 ### MCP client config
@@ -67,6 +74,19 @@ python doc2schema.py                          # MCP server over stdio
         "LEADFLOW_API_KEY": "sk-...",
         "LEADFLOW_MODEL": "gpt-4o-mini"
       }
+    }
+  }
+}
+```
+
+Or, after `pip install doc2schema`:
+
+```json
+{
+  "mcpServers": {
+    "doc2schema": {
+      "command": "doc2schema",
+      "env": { "LEADFLOW_MODEL": "gpt-4o-mini" }
     }
   }
 }

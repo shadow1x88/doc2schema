@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.shadow1x88/doc2schema",
+  "title": "doc2schema",
+  "description": "Extract schema-valid JSON from messy documents. Every value carries a confidence score and the source line it came from. Works fully offline with a built-in heuristic extractor; add any OpenAI-compatible endpoint for model-powered extraction.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/shadow1x88/doc2schema",
+  "repository": {
+    "url": "https://github.com/shadow1x88/doc2schema",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "doc2schema",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LEADFLOW_BASE_URL",
+          "description": "Base URL of any OpenAI-compatible endpoint (e.g. https://api.openai.com/v1). Unset = fully offline heuristic mode.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "LEADFLOW_API_KEY",
+          "description": "API key for LEADFLOW_BASE_URL. Never required; nothing is proxied through anyone else's account.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "LEADFLOW_MODEL",
+          "description": "Model id to use, e.g. gpt-4o-mini",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
