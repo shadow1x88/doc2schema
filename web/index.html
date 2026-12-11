@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>doc2schema — messy document → schema-valid JSON with citations</title>
+<meta name="description" content="Extract structured JSON from messy documents. Per-field confidence and source citations. MCP server + CLI + n8n node. Free tier, no signup.">
+<style>
+:root{--bg:#0b0e14;--card:#131824;--line:#222a3a;--tx:#e6edf3;--mut:#8b95a7;--gr:#3fb950;--am:#d29922;--bl:#58a6ff;--rd:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:44px 20px 90px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}
+h1 span{color:var(--gr)}
+.sub{color:var(--mut);margin:0 0 28px;font-size:15px}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;color:var(--mut);margin:0 6px 10px 0}
+.pill b{color:var(--gr);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 12px;font-weight:600}
+textarea{width:100%;height:230px;background:#0e131d;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:11px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+button{background:var(--gr);color:#04140a;border:0;border-radius:8px;padding:10px 18px;font-weight:650;font-size:14px;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.55;cursor:progress}
+button.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+pre{background:#0e131d;border:1px solid var(--line);border-radius:8px;padding:13px;overflow:auto;max-height:340px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.badge{border-radius:5px;padding:1px 7px;font-size:11.5px;font-weight:600}
+.hi{background:rgba(63,185,80,.14);color:var(--gr)}
+.md{background:rgba(210,153,34,.14);color:var(--am)}
+.lo{background:rgba(248,81,73,.14);color:var(--rd)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--mut);font-size:12px}
+.price{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.plan{flex:1;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.plan h3{margin:0 0 4px;font-size:15px}
+.plan .amt{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
+.plan ul{padding-left:18px;color:var(--mut);font-size:13.5px;margin:10px 0 0}
+.plan.pop{border-color:var(--gr)}
+.cta{display:inline-block;background:var(--gr);color:#04140a;text-decoration:none;border-radius:8px;padding:9px 16px;font-weight:650;font-size:14px;margin-top:12px}
+.cta.alt{background:transparent;color:var(--tx);border:1px solid var(--line)}
+code{background:#0e131d;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12.5px}
+pre.cmd{background:#0e131d;border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 12px;font-size:12.5px}
+.foot{color:var(--mut);font-size:12.5px;margin-top:44px;border-top:1px solid var(--line);padding-top:16px}
+a{color:var(--bl)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>doc<span>2</span>schema</h1>
+  <p class="sub">Messy document in. Schema-valid JSON out — with per-field confidence and the exact source line each value came from. Runs as an <b>MCP server</b>, a <b>CLI</b>, or an <b>n8n node</b>.</p>
+  <div>
+    <span class="pill">MCP <b>stdio + HTTP</b></span>
+    <span class="pill">std lib only <b>no install</b></span>
+    <span class="pill">cites <b>source lines</b></span>
+    <span class="pill">free tier <b>no signup</b></span>
+    <span class="pill">bring <b>your own key</b></span>
+  </div>
+
+  <div class="grid" style="margin-top:22px">
+    <div class="card">
+      <h2>Paste a document</h2>
+      <textarea id="doc" spellcheck="false">INVOICE
+
+Invoice #: INV-20482
+Date: 2026-03-11
+Due Date: 2026-04-10
+
+From: Northline Supply Co.
+Remit To: Northline Supply Co, 44 Harbor Rd, Tampa FL 33602
+
+Description              Amount
+Copper fittings (12)    184.50
+Ballast replacement      96.00
+Freight                   22.10
+
+Subtotal                 302.60
+Tax                        22.18
+Amount Due               324.78
+Currency USD</textarea>
+      <button id="go">Extract →</button>
+      <button class="ghost" id="demo2">Load second sample</button>
+      <p class="mono" id="status" style="margin-top:10px">ready — schema: invoice (number, date, due_date, vendor, total, currency)</p>
+    </div>
+    <div class="card">
+      <h2>Structured output</h2>
+      <pre id="out">// press Extract</pre>
+      <table id="cites" style="display:none"><thead><tr><th>field</th><th>value</th><th>conf</th><th>source line</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <h2 style="margin-top:40px">Install</h2>
+  <pre class="cmd"># MCP client config (Claude Desktop / Codex / any MCP host)
+{ "mcpServers": { "doc2schema": { "command": "python",
+  "args": ["C:/path/to/doc2schema.py"], "env": {
+  "LEADFLOW_BASE_URL": "https://api.openai.com/v1",
+  "LEADFLOW_API_KEY": "sk-...", "LEADFLOW_MODEL": "gpt-4o-mini" } } } }
+
+# or run the HTTP + demo server
+python doc2schema.py --http --port 8787</pre>
+
+  <h2 style="margin-top:34px">Why not just ask the model?</h2>
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top:0;font-size:14px">Every LLM does this badly</h3>
+      <p style="color:var(--mut);font-size:13.5px;margin:0">Ask any model for "the total" and you get a number with no provenance, no null when the field is absent, and no coercion to your schema's type. It will also cheerfully invent a due date that isn't in the document.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;font-size:14px">doc2schema does the boring half</h3>
+      <p style="color:var(--mut);font-size:13.5px;margin:0">Schema-driven extraction, type coercion, null for absent fields, <b>every value tied back to the line it came from</b>, and a per-field confidence score. The citation layer is the point — that's what makes an extraction auditable instead of a guess.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:40px">Pricing</h2>
+  <div class="price">
+    <div class="plan">
+      <h3>Free</h3><div class="amt">$0</div>
+      <ul><li>Unlimited local runs</li><li>All 3 MCP tools</li><li>Offline heuristic extractor</li><li>No signup</li></ul>
+      <a class="cta alt" href="https://github.com/" target="_blank" rel="noopener">GitHub →</a>
+    </div>
+    <div class="plan pop">
+      <h3>Pro <span class="mono">monthly</span></h3><div class="amt">$12<span style="font-size:15px;color:var(--mut)">/mo</span></div>
+      <ul><li>Model-powered extraction (your key or ours)</li><li>Hosted endpoint + n8n node</li><li>1,000 calls/mo</li><li>Priority email support</li></ul>
+      <a class="cta" id="buy-pro" href="#" target="_blank" rel="noopener">Start Pro →</a>
+    </div>
+    <div class="plan">
+      <h3>Lifetime</h3><div class="amt">$79</div>
+      <ul><li>Everything in Pro, forever</li><li>Unlimited calls</li><li>Self-host only, no account</li><li>License for 1 machine</li></ul>
+      <a class="cta alt" id="buy-life" href="#" target="_blank" rel="noopener">Buy once →</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    MIT licensed. No telemetry, no data leaves your machine unless you point it at a model endpoint.
+    <span id="rail"></span>
+  </div>
+</div>
+<script>
+const BUY_PRO = "__STRIPE_PRO__", BUY_LIFE = "__STRIPE_LIFE__";
+document.getElementById('buy-pro').href = BUY_PRO;
+document.getElementById('buy-life').href = BUY_LIFE;
+document.getElementById('rail').innerHTML = BUY_PRO.startsWith('http') ? ' · <b>Payments by Stripe</b>' : '';
+
+const SAMPLE2 = `CERTIFICATE OF INSURANCE
+Producer: Bay State Mutual, 900 Atlantic Ave, Boston MA 02110
+Producer Contact: (617) 555-0143
+Insured: Crestline Property Group LLC, 2100 N Lamar Blvd, Austin TX 78705
+Policy Number: BA-4471-9930
+Effective Date: 2026-04-01
+Expiration Date: 2027-04-01
+General Liability - Each Occurrence: 1,000,000
+General Liability - Aggregate: 2,000,000
+Auto Liability: 1,000,000
+Workers Compensation: 500,000
+Umbrella / Excess: 5,000,000`;
+
+document.getElementById('demo2').onclick = () => {
+  document.getElementById('doc').value = SAMPLE2;
+  document.getElementById('status').textContent = 'ready — schema: insurance certificate (policy number, effective/expiration, insured, limits)';
+};
+
+document.getElementById('go').onclick = async () => {
+  const btn = document.getElementById('go'); btn.disabled = true;
+  const st = document.getElementById('status'); st.textContent = 'extracting…';
+  const doc = document.getElementById('doc').value;
+  try {
+    const isCert = /CERTIFICATE OF INSURANCE/i.test(doc);
+    const schema = isCert ? {
+      type:'object',
+      properties:{
+        policy_number:{type:'string', 'x-aliases':['Policy Number']},
+        insured_name:{type:'string', 'x-aliases':['Insured','Named Insured']},
+        effective_date:{type:'string', 'x-aliases':['Effective Date']},
+        expiration_date:{type:'string', 'x-aliases':['Expiration Date']},
+        producer:{type:'string', 'x-aliases':['Producer']},
+        general_liability_each_occurrence:{type:'number','x-aliases':['General Liability - Each Occurrence']},
+        general_liability_aggregate:{type:'number','x-aliases':['General Liability - Aggregate']},
+        workers_compensation:{type:'number','x-aliases':['Workers Compensation']},
+        umbrella_excess:{type:'number','x-aliases':['Umbrella / Excess']}
+      },
+      required:['policy_number','expiration_date']
+    } : null;
+    const r = await fetch('/extract', {method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({document: doc, schema})});
+    const j = await r.json();
+    document.getElementById('out').textContent = JSON.stringify(j.data, null, 2);
+    const tb = document.querySelector('#cites tbody'); tb.innerHTML = '';
+    const cites = j.citations || {};
+    for (const [k,v] of Object.entries(cites)) {
+      const c = v.confidence >= 0.8 ? 'hi' : (v.confidence >= 0.5 ? 'md' : 'lo');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="mono">${k}</td><td>${JSON.stringify((j.data||{})[k])}</td>` +
+        `<td><span class="badge ${c}">${v.confidence}</span></td>` +
+        `<td class="mono">L${v.line ?? '?'} ${(v.source||'').slice(0,70)}</td>`;
+      tb.appendChild(tr);
+    }
+    document.getElementById('cites').style.display = '';
+    const miss = (j.missing||[]).length, err = (j.errors||[]).length;
+    st.innerHTML = `done — extractor: <b>${j.extractor}</b> · ${Object.keys(j.data||{}).length} fields · ${miss} missing · ${err} errors`;
+  } catch (e) {
+    document.getElementById('out').textContent = 'error: ' + e;
+    st.textContent = 'failed';
+  }
+  document.getElementById('go').disabled = false;
+};
+</script>
+</body>
+</html>

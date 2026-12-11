@@ -1,0 +1,115 @@
+{
+  "name": "doc2schema — extract JSON with citations",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b1a10000-0000-4000-8000-000000000001",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-220, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1a10000-0000-4000-8000-000000000010",
+              "name": "document",
+              "value": "Invoice #: INV-20482\nDate: 2026-03-11\nDue Date: 2026-04-10\nFrom: Northline Supply Co.\nAmount Due               324.78\nCurrency USD\n",
+              "type": "string"
+            },
+            {
+              "id": "f1a10000-0000-4000-8000-000000000011",
+              "name": "schema",
+              "value": "{\"type\":\"object\",\"properties\":{\"invoice_number\":{\"type\":\"string\",\"x-aliases\":[\"Invoice #\"]},\"invoice_date\":{\"type\":\"string\",\"x-aliases\":[\"Date\"]},\"due_date\":{\"type\":\"string\",\"x-aliases\":[\"Due Date\"]},\"vendor_name\":{\"type\":\"string\",\"x-aliases\":[\"From\",\"Vendor\"]},\"total_amount\":{\"type\":\"number\",\"x-aliases\":[\"Amount Due\",\"Total\"]},\"currency\":{\"type\":\"string\",\"x-aliases\":[\"Currency\"]}},\"required\":[\"invoice_number\",\"total_amount\"]}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "b1a10000-0000-4000-8000-000000000002",
+      "name": "Document + Schema",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/extract",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ document: $json.document, schema: JSON.parse($json.schema) }) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "b1a10000-0000-4000-8000-000000000003",
+      "name": "doc2schema /extract",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 300],
+      "notes": "Requires: python doc2schema.py --http --port 8787"
+    },
+    {
+      "parameters": {
+        "jsCode": "// One row per document, with every extracted value cited back to its source line.\nconst r = $input.first().json;\nconst d = r.data || {};\nconst c = r.citations || {};\nconst out = { extracted_at: new Date().toISOString(), extractor: r.extractor, missing: (r.missing||[]).join(', ') };\nfor (const [k, v] of Object.entries(d)) {\n  out[k] = v;\n  out[k + '__line'] = (c[k] || {}).line ?? '';\n  out[k + '__confidence'] = (c[k] || {}).confidence ?? '';\n  out[k + '__source'] = ((c[k] || {}).source || '').slice(0, 240);\n}\nreturn [{ json: out }];"
+      },
+      "id": "b1a10000-0000-4000-8000-000000000004",
+      "name": "Flatten with citations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "documentId": "YOUR_GOOGLE_SHEET_ID",
+        "sheetName": "extractions",
+        "columns": {
+          "value": [
+            "extracted_at",
+            "extractor",
+            "invoice_number",
+            "invoice_number__line",
+            "invoice_number__confidence",
+            "invoice_date",
+            "due_date",
+            "vendor_name",
+            "total_amount",
+            "total_amount__line",
+            "total_amount__confidence",
+            "currency",
+            "missing"
+          ],
+          "fieldName": ["extracted_at", "extractor", "invoice_number", "invoice_number__line", "invoice_number__confidence", "invoice_date", "due_date", "vendor_name", "total_amount", "total_amount__line", "total_amount__confidence", "currency", "missing"]
+        }
+      },
+      "id": "b1a10000-0000-4000-8000-000000000005",
+      "name": "Append to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [660, 300],
+      "notes": "Set credentials + documentId. Keep the sheet header row identical to the columns above."
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [[{ "node": "Document + Schema", "type": "main", "index": 0 }]]
+    },
+    "Document + Schema": {
+      "main": [[{ "node": "doc2schema /extract", "type": "main", "index": 0 }]]
+    },
+    "doc2schema /extract": {
+      "main": [[{ "node": "Flatten with citations", "type": "main", "index": 0 }]]
+    },
+    "Flatten with citations": {
+      "main": [[{ "node": "Append to Sheets", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "doc2schema-demo-workflow"
+  },
+  "tags": []
+}
