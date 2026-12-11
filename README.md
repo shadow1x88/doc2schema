@@ -2,6 +2,18 @@
 
 [![MCP server](https://glama.ai/mcp/servers/shadow1x88/doc2schema/badges/score.svg)](https://glama.ai/mcp/servers/shadow1x88/doc2schema) ![CI](https://github.com/shadow1x88/doc2schema/actions/workflows/ci.yml/badge.svg) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 
+## Where to find it
+
+| | |
+|---|---|
+| Repo | https://github.com/shadow1x88/doc2schema |
+| MCP registry | `io.github.shadow1x88/doc2schema` — [registry listing](https://registry.modelcontextprotocol.io) (search `doc2schema`) |
+| Glama | [glama.ai/mcp/servers/shadow1x88/doc2schema](https://glama.ai/mcp/servers/shadow1x88/doc2schema) |
+| Awesome lists | [punkpeye (99k★)](https://github.com/punkpeye/awesome-mcp-servers/pull/22663) · [YuzeHao](https://github.com/YuzeHao2023/Awesome-MCP-Servers/pull/1308) · [TensorBlock](https://github.com/TensorBlock/awesome-mcp-servers/pull/9213) |
+| n8n workflow | [`n8n/doc2schema-extract.json`](n8n/doc2schema-extract.json) — import into n8n, points at `doc2schema /extract` |
+| Paid | Pro $12/mo · Lifetime $79 — hosted endpoint + n8n node + priority support |
+
+
 **Messy document in. Schema-valid JSON out — with per-field confidence and the exact source line each value came from.**
 
 Runs as an **MCP server**, a **CLI**, or an **n8n node**. Python standard library only — no dependencies, nothing to install.
@@ -44,6 +56,20 @@ Every LLM will happily answer *"what's the total on this invoice?"* — and ever
 The citation layer is the point. An extraction you can't trace is a guess.
 
 ---
+
+
+## Free tier
+
+```bash
+git clone https://github.com/shadow1x88/doc2schema
+cd doc2schema
+python doc2schema.py --http --port 8787
+```
+
+No account, no API key, no network. The offline heuristic extractor handles
+key/value lines, aligned columns, `Label value` pairs and schema-alias matching,
+and returns the same schema-valid JSON with source lines and confidence scores.
+Add any OpenAI-compatible endpoint when you want model-powered extraction.
 
 ## Install
 
