@@ -136,11 +136,12 @@ python doc2schema.py --http --port 8787</pre>
     <span id="rail"></span>
   </div>
 </div>
+<script src="heuristic.js"></script>
 <script>
 const BUY_PRO = "https://buy.stripe.com/5kQ4gy3El78TdhE6eJfrW00", BUY_LIFE = "https://buy.stripe.com/3cI6oGcaR8cXelIauZfrW01";
 document.getElementById('buy-pro').href = BUY_PRO;
 document.getElementById('buy-life').href = BUY_LIFE;
-document.getElementById('rail').innerHTML = BUY_PRO.startsWith('http') ? ' Â· <b>Payments by Stripe</b>' : '';
+document.getElementById('rail').innerHTML = BUY_PRO.startsWith('http') ? ' · <b>Payments by Stripe</b>' : '';
 
 const SAMPLE2 = `CERTIFICATE OF INSURANCE
 Producer: Bay State Mutual, 900 Atlantic Ave, Boston MA 02110
@@ -181,9 +182,28 @@ document.getElementById('go').onclick = async () => {
       },
       required:['policy_number','expiration_date']
     } : null;
-    const r = await fetch('/extract', {method:'POST',headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({document: doc, schema})});
-    const j = await r.json();
+    let j;
+    try {
+      const r = await fetch('/extract', {method:'POST',headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({document: doc, schema})});
+      if (!r.ok) throw new Error('http ' + r.status);
+      j = await r.json();
+      if (!j || !j.data) throw new Error('bad payload');
+    } catch (e) {
+      // no backend (static hosting) -> run the same heuristic extractor in the browser
+      if (!schema) {
+        schema = {type:'object', properties:{
+          invoice_number:{type:'string','x-aliases':['Invoice #','Invoice No','Inv']},
+          invoice_date:{type:'string','x-aliases':['Date','Issue Date','Invoice Date']},
+          total_amount:{type:'number','x-aliases':['Total','Amount Due','Balance Due','Total Due']},
+          currency:{type:'string','x-aliases':['Currency','Curr']},
+          due_date:{type:'string','x-aliases':['Due Date','Payment Due','Due']},
+          vendor_name:{type:'string','x-aliases':['Vendor','Seller','From','Supplier','Remit To']}
+        }, required:['invoice_number','total_amount']};
+      }
+      j = window.doc2schema.extract(doc, schema);
+      j.offline = true;
+    }
     document.getElementById('out').textContent = JSON.stringify(j.data, null, 2);
     const tb = document.querySelector('#cites tbody'); tb.innerHTML = '';
     const cites = j.citations || {};
