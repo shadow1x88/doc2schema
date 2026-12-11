@@ -3,7 +3,7 @@
   "name": "io.github.shadow1x88/doc2schema",
   "title": "doc2schema",
   "description": "Extract schema-valid JSON from messy docs, with per-field confidence and source citations.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://github.com/shadow1x88/doc2schema",
   "repository": {
     "url": "https://github.com/shadow1x88/doc2schema",
@@ -14,7 +14,7 @@
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "doc2schema",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       },

@@ -1,5 +1,7 @@
 # doc2schema
 
+`mcp-name: io.github.shadow1x88/doc2schema`
+
 [![MCP server](https://glama.ai/mcp/servers/shadow1x88/doc2schema/badges/score.svg)](https://glama.ai/mcp/servers/shadow1x88/doc2schema) ![CI](https://github.com/shadow1x88/doc2schema/actions/workflows/ci.yml/badge.svg) ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 
 ## Where to find it
