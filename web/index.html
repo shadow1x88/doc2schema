@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>doc2schema â€” messy document â†’ schema-valid JSON with citations</title>
+<title>doc2schema — messy document → schema-valid JSON with citations</title>
 <meta name="description" content="Extract structured JSON from messy documents. Per-field confidence and source citations. MCP server + CLI + n8n node. Free tier, no signup.">
 <style>
 :root{--bg:#0b0e14;--card:#131824;--line:#222a3a;--tx:#e6edf3;--mut:#8b95a7;--gr:#3fb950;--am:#d29922;--bl:#58a6ff;--rd:#f85149}
@@ -49,7 +49,7 @@ a{color:var(--bl)}
 <body>
 <div class="wrap">
   <h1>doc<span>2</span>schema</h1>
-  <p class="sub">Messy document in. Schema-valid JSON out â€” with per-field confidence and the exact source line each value came from. Runs as an <b>MCP server</b>, a <b>CLI</b>, or an <b>n8n node</b>.</p>
+  <p class="sub">Messy document in. Schema-valid JSON out — with per-field confidence and the exact source line each value came from. Runs as an <b>MCP server</b>, a <b>CLI</b>, or an <b>n8n node</b>.</p>
   <div>
     <span class="pill">MCP <b>stdio + HTTP</b></span>
     <span class="pill">std lib only <b>no install</b></span>
@@ -79,9 +79,9 @@ Subtotal                 302.60
 Tax                        22.18
 Amount Due               324.78
 Currency USD</textarea>
-      <button id="go">Extract â†’</button>
+      <button id="go">Extract →</button>
       <button class="ghost" id="demo2">Load second sample</button>
-      <p class="mono" id="status" style="margin-top:10px">ready â€” schema: invoice (number, date, due_date, vendor, total, currency)</p>
+      <p class="mono" id="status" style="margin-top:10px">ready — schema: invoice (number, date, due_date, vendor, total, currency)</p>
     </div>
     <div class="card">
       <h2>Structured output</h2>
@@ -108,7 +108,7 @@ python doc2schema.py --http --port 8787</pre>
     </div>
     <div class="card">
       <h3 style="margin-top:0;font-size:14px">doc2schema does the boring half</h3>
-      <p style="color:var(--mut);font-size:13.5px;margin:0">Schema-driven extraction, type coercion, null for absent fields, <b>every value tied back to the line it came from</b>, and a per-field confidence score. The citation layer is the point â€” that's what makes an extraction auditable instead of a guess.</p>
+      <p style="color:var(--mut);font-size:13.5px;margin:0">Schema-driven extraction, type coercion, null for absent fields, <b>every value tied back to the line it came from</b>, and a per-field confidence score. The citation layer is the point — that's what makes an extraction auditable instead of a guess.</p>
     </div>
   </div>
 
@@ -117,17 +117,17 @@ python doc2schema.py --http --port 8787</pre>
     <div class="plan">
       <h3>Free</h3><div class="amt">$0</div>
       <ul><li>Unlimited local runs</li><li>All 3 MCP tools</li><li>Offline heuristic extractor</li><li>No signup</li></ul>
-      <a class="cta alt" href="https://github.com/" target="_blank" rel="noopener">GitHub â†’</a>
+      <a class="cta alt" href="https://github.com/" target="_blank" rel="noopener">GitHub →</a>
     </div>
     <div class="plan pop">
       <h3>Pro <span class="mono">monthly</span></h3><div class="amt">$12<span style="font-size:15px;color:var(--mut)">/mo</span></div>
       <ul><li>Model-powered extraction (your key or ours)</li><li>Hosted endpoint + n8n node</li><li>1,000 calls/mo</li><li>Priority email support</li></ul>
-      <a class="cta" id="buy-pro" href="#" target="_blank" rel="noopener">Start Pro â†’</a>
+      <a class="cta" id="buy-pro" href="#" target="_blank" rel="noopener">Start Pro →</a>
     </div>
     <div class="plan">
       <h3>Lifetime</h3><div class="amt">$79</div>
       <ul><li>Everything in Pro, forever</li><li>Unlimited calls</li><li>Self-host only, no account</li><li>License for 1 machine</li></ul>
-      <a class="cta alt" id="buy-life" href="#" target="_blank" rel="noopener">Buy once â†’</a>
+      <a class="cta alt" id="buy-life" href="#" target="_blank" rel="noopener">Buy once →</a>
     </div>
   </div>
 
@@ -158,12 +158,12 @@ Umbrella / Excess: 5,000,000`;
 
 document.getElementById('demo2').onclick = () => {
   document.getElementById('doc').value = SAMPLE2;
-  document.getElementById('status').textContent = 'ready â€” schema: insurance certificate (policy number, effective/expiration, insured, limits)';
+  document.getElementById('status').textContent = 'ready — schema: insurance certificate (policy number, effective/expiration, insured, limits)';
 };
 
 document.getElementById('go').onclick = async () => {
   const btn = document.getElementById('go'); btn.disabled = true;
-  const st = document.getElementById('status'); st.textContent = 'extractingâ€¦';
+  const st = document.getElementById('status'); st.textContent = 'extracting…';
   const doc = document.getElementById('doc').value;
   try {
     const isCert = /CERTIFICATE OF INSURANCE/i.test(doc);
@@ -217,7 +217,7 @@ document.getElementById('go').onclick = async () => {
     }
     document.getElementById('cites').style.display = '';
     const miss = (j.missing||[]).length, err = (j.errors||[]).length;
-    st.innerHTML = `done â€” extractor: <b>${j.extractor}</b> Â· ${Object.keys(j.data||{}).length} fields Â· ${miss} missing Â· ${err} errors`;
+    st.innerHTML = `done — extractor: <b>${j.extractor}</b> · ${Object.keys(j.data||{}).length} fields · ${miss} missing · ${err} errors`;
   } catch (e) {
     document.getElementById('out').textContent = 'error: ' + e;
     st.textContent = 'failed';

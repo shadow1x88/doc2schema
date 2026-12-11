@@ -2,7 +2,7 @@
 
 TEMP = os.environ.get("TEMP", "/tmp")
 TITLE = "Add doc2schema: MCP server for schema-valid JSON extraction with source citations"
-BODY = """Adds **doc2schema** â€” an MCP server that extracts schema-valid JSON from messy documents and cites the source line for every value.
+BODY = """Adds **doc2schema** — an MCP server that extracts schema-valid JSON from messy documents and cites the source line for every value.
 
 - Keys come from your JSON Schema, not the model
 - Absent fields return `null` and are listed explicitly (no invented values)
@@ -45,7 +45,7 @@ for upstream, fork, work in PAIRS:
             br = gh(["api", f"repos/{fork}/branches/add/doc2schema"])
         print("  branch now:", br.get("name", "STILL MISSING"))
     else:
-        print("  branch present on fork âœ…")
+        print("  branch present on fork ✅")
     base = gh(["api", "repos/" + upstream]).get("default_branch", "main")
     pr = gh(["api", "-X", "POST", f"repos/{upstream}/pulls",
              "-f", f"title={TITLE}",
